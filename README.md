@@ -38,20 +38,24 @@ src/
 
 ## Run it locally
 
-Requires Node.js 20.19 or newer and an OpenAI API key.
+Requires Node.js 20.19 or newer. An OpenAI API key is optional: without one the app runs in **demo mode**.
 
 ```bash
 npm install
-cp .env.example .env      # then put your key in .env
-npm run dev
+npm run dev                # demo mode, no key needed
+# for real analysis: cp .env.example .env, then put your key in .env
 ```
 
 | Variable | Required | Default |
 |---|---|---|
-| `OPENAI_API_KEY` | yes | none |
+| `OPENAI_API_KEY` | no (demo mode without it) | none |
 | `OPENAI_MODEL` | no | `gpt-4o-mini` |
 
 `.env` is git-ignored, so your key is never committed.
+
+**Demo mode:** when `OPENAI_API_KEY` is not set, *Analyze Plant Health* returns one fixed sample report (tomato early
+blight, `src/lib/demo-diagnosis.ts`) instead of an error. The page shows a "Demo sample" notice because the report is
+not computed from your photo. The sample is checked against the same Zod schema as real AI answers (`src/test/analyze-plant.server.test.ts`).
 
 ## Install on your phone
 

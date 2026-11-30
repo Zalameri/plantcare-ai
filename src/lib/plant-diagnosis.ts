@@ -117,7 +117,7 @@ export const plantDiagnosisSchema = z.object({
 export type PlantDiagnosis = z.infer<typeof plantDiagnosisSchema>;
 
 export type AnalyzePlantResult =
-  { ok: true; diagnosis: PlantDiagnosis } | { ok: false; error: string };
+  { ok: true; diagnosis: PlantDiagnosis; demo?: boolean } | { ok: false; error: string };
 
 export function isTrustedSourceUrl(rawUrl: string): boolean {
   try {
