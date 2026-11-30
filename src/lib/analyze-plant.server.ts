@@ -1,3 +1,4 @@
+import { DEMO_DIAGNOSIS } from "./demo-diagnosis";
 import {
   plantDiagnosisSchema,
   sanitizeTrustedSources,
@@ -78,10 +79,8 @@ interface OpenAIResponsePayload {
 export async function analyzePlantPhotoServer(imageDataUrl: string): Promise<AnalyzePlantResult> {
   const apiKey = process.env["OPENAI_API_KEY"];
   if (!apiKey) {
-    return {
-      ok: false,
-      error: "OPENAI_API_KEY is not configured. Add it to your .env file to enable AI analysis.",
-    };
+    // Demo mode: no key means the app still works, with a clearly labelled sample report.
+    return { ok: true, diagnosis: DEMO_DIAGNOSIS, demo: true };
   }
 
   try {

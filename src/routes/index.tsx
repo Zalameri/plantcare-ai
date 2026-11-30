@@ -78,6 +78,7 @@ function Index() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [diagnosis, setDiagnosis] = useState<PlantDiagnosis | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -121,6 +122,7 @@ function Index() {
         return;
       }
       setDiagnosis(result.diagnosis);
+      setIsDemo(result.demo === true);
     } catch {
       const msg = "Could not complete the analysis. Please try again.";
       setErrorMessage(msg);
@@ -134,6 +136,7 @@ function Index() {
     setImageDataUrl(null);
     setFileName("");
     setDiagnosis(null);
+    setIsDemo(false);
     setErrorMessage(null);
   }
 
@@ -318,7 +321,18 @@ function Index() {
                 </p>
               </section>
             ) : diagnosis ? (
-              <DiagnosisReport diagnosis={diagnosis} />
+              <>
+                {isDemo && (
+                  <p
+                    role="status"
+                    className="mb-4 rounded-lg border border-status-moderate bg-status-moderate-soft px-4 py-3 text-sm text-foreground"
+                  >
+                    <strong>Demo sample.</strong> No OpenAI key is configured on this server, so
+                    this is a fixed example report, not an analysis of your photo.
+                  </p>
+                )}
+                <DiagnosisReport diagnosis={diagnosis} />
+              </>
             ) : (
               <section className="rounded-xl border bg-card p-6 sm:p-8">
                 <h2 className="font-display text-xl font-semibold text-foreground">
