@@ -85,3 +85,103 @@ describe("analyzePlantPhotoServer with an API key", () => {
     expect(result).toEqual({ ok: false, error: expect.stringMatching(/incomplete/i) });
   });
 });
+
+function mockAiText(text: string) {
+  vi.stubEnv("OPENAI_API_KEY", "test-key");
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        output: [{ type: "message", content: [{ type: "output_text", text }] }],
+      }),
+    }),
+  );
+}
+
+describe("analyzePlantPhotoServer error handling", () => {
+  it("asks the user to wait when the API answers 429", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 429 }));
+
+    const result = await analyzePlantPhotoServer(IMAGE);
+
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/too many/i) });
+  });
+
+  it("reports a refusal without exposing the model's text", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          output: [
+            { type: "message", content: [{ type: "refusal", refusal: "internal refusal text" }] },
+          ],
+        }),
+      }),
+    );
+
+    const result = await analyzePlantPhotoServer(IMAGE);
+
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/could not be analyzed/i) });
+    expect(JSON.stringify(result)).not.toContain("internal refusal text");
+  });
+
+  it("handles an empty output list", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) }));
+
+    const result = await analyzePlantPhotoServer(IMAGE);
+
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/no diagnosis/i) });
+  });
+
+  it("gives invalid JSON its own clear error and does not log a crash", async () => {
+    mockAiText("this is not json {");
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await analyzePlantPhotoServer(IMAGE);
+
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/could not be read/i) });
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("returns a friendly error when the network call throws", async () => {
+    vi.stubEnv("OPENAI_API_KEY", "test-key");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("network down")));
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await analyzePlantPhotoServer(IMAGE);
+
+    expect(result).toEqual({ ok: false, error: expect.stringMatching(/something went wrong/i) });
+    errorSpy.mockRestore();
+  });
+
+  it("filters untrusted source links from a valid diagnosis", async () => {
+    const evil = {
+      name: "Blog",
+      organization: "Random",
+      url: "https://evil.example.com/x",
+      note: "n",
+    };
+    mockAiText(
+      JSON.stringify({
+        ...DEMO_DIAGNOSIS,
+        trustedSources: [evil, ...DEMO_DIAGNOSIS.trustedSources],
+      }),
+    );
+
+    const result = await analyzePlantPhotoServer(IMAGE);
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const urls = result.diagnosis.trustedSources.map((s) => s.url);
+      expect(urls).not.toContain(evil.url);
+      expect(urls.length).toBeGreaterThanOrEqual(2);
+      for (const url of urls) expect(isTrustedSourceUrl(url)).toBe(true);
+    }
+  });
+});

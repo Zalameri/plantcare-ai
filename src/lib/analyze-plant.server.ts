@@ -162,7 +162,15 @@ export async function analyzePlantPhotoServer(imageDataUrl: string): Promise<Ana
       };
     }
 
-    const parsed = plantDiagnosisSchema.safeParse(JSON.parse(rawText));
+    let json: unknown;
+    try {
+      json = JSON.parse(rawText);
+    } catch {
+      // The model answered with text that is not JSON: report it clearly instead of a generic crash.
+      return { ok: false, error: "The analysis result could not be read. Please try again." };
+    }
+
+    const parsed = plantDiagnosisSchema.safeParse(json);
     if (!parsed.success) {
       return { ok: false, error: "The analysis result was incomplete. Please try again." };
     }
