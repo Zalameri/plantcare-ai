@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DiagnosisReport } from "@/components/DiagnosisReport";
 import { analyzePlantImage } from "@/lib/analyze-plant.functions";
+import { fileToResizedDataUrl } from "@/lib/image-resize";
 import { validatePlantImageFile, type PlantDiagnosis } from "@/lib/plant-diagnosis";
 
 export const Route = createFileRoute("/")({
@@ -29,34 +30,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-function fileToResizedDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Could not read the selected image."));
-    reader.onload = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      const img = new Image();
-      img.onerror = () => resolve(dataUrl);
-      img.onload = () => {
-        const maxDim = 1280;
-        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(img.width * scale));
-        canvas.height = Math.max(1, Math.round(img.height * scale));
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          resolve(dataUrl);
-          return;
-        }
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.88));
-      };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 const REPORT_FIELDS = [
   "Plant species (common & scientific name)",
