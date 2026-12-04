@@ -182,22 +182,14 @@ function Index() {
 
             {!imageDataUrl ? (
               <div
-                role="button"
-                tabIndex={0}
-                onClick={() => fileInputRef.current?.click()}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    fileInputRef.current?.click();
-                  }
-                }}
+                data-testid="drop-zone"
                 onDragOver={(e) => {
                   e.preventDefault();
                   setIsDragging(true);
                 }}
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={onDrop}
-                className={`mt-4 flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+                className={`mt-4 flex min-h-64 flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
                   isDragging
                     ? "border-primary bg-accent/60"
                     : "border-border bg-muted/40 hover:border-primary/60"
@@ -207,22 +199,30 @@ function Index() {
                   <ImagePlus className="h-6 w-6" />
                 </span>
                 <p className="mt-4 text-sm font-semibold text-foreground">
-                  Drop a plant or leaf photo here, or click to browse
+                  Drop a plant or leaf photo here, or choose one below
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, or WebP up to 8 MB</p>
-                <Button
-                  type="button"
-                  size="lg"
-                  className="mt-4 min-h-11 w-full max-w-xs"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    cameraInputRef.current?.click();
-                  }}
-                  onKeyDown={(e) => e.stopPropagation()}
-                >
-                  <Camera className="h-4 w-4" />
-                  Take a photo
-                </Button>
+                <div className="mt-4 flex w-full max-w-xs flex-col gap-2">
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="outline"
+                    className="min-h-11 w-full"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload className="h-4 w-4" />
+                    Choose a photo
+                  </Button>
+                  <Button
+                    type="button"
+                    size="lg"
+                    className="min-h-11 w-full"
+                    onClick={() => cameraInputRef.current?.click()}
+                  >
+                    <Camera className="h-4 w-4" />
+                    Take a photo
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="mt-4 space-y-4">
