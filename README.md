@@ -73,6 +73,10 @@ physical phone, so the install steps above are unverified on real devices.
 
 ![PlantCare AI on a 390 px wide phone screen](docs/phone-home.png)
 
+Demo mode result on the same 390 px screen (no API key; the notice says it is a fixed sample report, and the photo used is the app's own icon, not a real diseased leaf):
+
+![Demo report shown at 390 px: Demo sample notice, tomato early blight, symptoms](docs/phone-demo-report.png)
+
 ## Scripts
 
 | Command | What it does |
